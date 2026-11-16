@@ -1,6 +1,0 @@
-@DocQa.Api_HostAddress = http://localhost:5245
-
-GET {{DocQa.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
