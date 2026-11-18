@@ -11,4 +11,9 @@
     <PackageReference Include="Scalar.AspNetCore" Version="2.21.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\DocQa.Core\DocQa.Core.csproj" />
+    <ProjectReference Include="..\DocQa.Infrastructure\DocQa.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>
