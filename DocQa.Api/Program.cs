@@ -1,38 +1,54 @@
 using DocQa.Core.Interfaces;
 using DocQa.Core.Services;
+using DocQa.Infrastructure.Llm;
 using DocQa.Infrastructure.Storage;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ---- Services: what the app has (dependency injection registrations) ----
+// ---- Services ----
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-// "When someone asks for interface X, give them class Y."
-// Singleton = one shared instance for the whole app:
-//   - TextChunker has no state, so one instance is enough
-//   - The store holds the documents in memory, so it MUST be shared, or data is lost
+// Documents
 builder.Services.AddSingleton<ITextChunker, TextChunker>();
 builder.Services.AddSingleton<IDocumentStore, InMemoryDocumentStore>();
-// Scoped = a new instance per HTTP request. The service is stateless and per-request.
-// A scoped service may depend on singletons (safe); the reverse is a "captive dependency" bug.
 builder.Services.AddScoped<IDocumentService, DocumentService>();
+
+// RAG: retrieval + question answering
+builder.Services.AddSingleton<IRetriever, KeywordRetriever>();
+builder.Services.AddScoped<IQuestionService, QuestionService>();
+// ---- AI provider: chosen by configuration, not by code ----
+// "Llm:Provider" = "Ollama" (local, default) or "GitHub" (retired - kept only as an example).
+var provider = builder.Configuration["Llm:Provider"] ?? "Ollama";
+
+if (provider.Equals("GitHub", StringComparison.OrdinalIgnoreCase))
+{
+    var ghOptions = builder.Configuration.GetSection("GitHubModels").Get<GitHubModelsOptions>() ?? new();
+    builder.Services.AddSingleton(ghOptions);
+    builder.Services.AddHttpClient<ILlmClient, GitHubModelsClient>();
+}
+else
+{
+    var ollamaOptions = builder.Configuration.GetSection("Ollama").Get<OllamaOptions>() ?? new();
+    builder.Services.AddSingleton(ollamaOptions);
+    // A local model can be slow on first load, so allow up to 3 minutes.
+    builder.Services.AddHttpClient<ILlmClient, OllamaClient>(c => c.Timeout = TimeSpan.FromMinutes(3));
+}
 
 var app = builder.Build();
 
-// ---- Pipeline: what happens to each request, in order ----
+// ---- Pipeline ----
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();               // /openapi/v1.json - API description (built into .NET 9+)
-    app.MapScalarApiReference();    // /scalar - test UI that reads that JSON
+    app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 
-// Open /scalar when someone visits the root URL; hidden from the API docs.
 app.MapGet("/", () => Results.Redirect("/scalar")).ExcludeFromDescription();
 
 app.Run();
