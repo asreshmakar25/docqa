@@ -19,7 +19,17 @@ public class AskController(IQuestionService questions) : ControllerBase
         if (string.IsNullOrWhiteSpace(request.Question))
             return BadRequest("Question is required.");
 
-        var result = await questions.AskAsync(request.Question, ct);
-        return Ok(result);
+        try
+{
+    var result = await questions.AskAsync(request.Question, ct);
+    return Ok(result);
+}
+catch (HttpRequestException)
+{
+    // The AI model couldn't be reached even after Polly's retries.
+    // 503 = "temporarily unavailable, try again later" - more accurate than 500.
+    return StatusCode(StatusCodes.Status503ServiceUnavailable,
+        "The AI model is not available right now. Please try again in a moment.");
+}
     }
 }
