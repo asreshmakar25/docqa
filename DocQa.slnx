@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="DocQa.Api/DocQa.Api.csproj" />
+  <Project Path="DocQa.Core.Tests/DocQa.Core.Tests.csproj" />
   <Project Path="DocQa.Core/DocQa.Core.csproj" />
   <Project Path="DocQa.Infrastructure/DocQa.Infrastructure.csproj" />
 </Solution>
