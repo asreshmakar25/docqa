@@ -23,16 +23,16 @@ builder.Services.AddScoped<IQuestionService, QuestionService>();
 
 // ---- AI provider: chosen by configuration, not by code ----
 // "Llm:Provider" = "Ollama" (local, default) or "GitHub" (retired - kept only as an example).
-var provider = builder.Configuration["Llm:Provider"] ?? "Ollama";
+// var provider = builder.Configuration["Llm:Provider"] ?? "Ollama";
 
-if (provider.Equals("GitHub", StringComparison.OrdinalIgnoreCase))
-{
-    var ghOptions = builder.Configuration.GetSection("GitHubModels").Get<GitHubModelsOptions>() ?? new();
-    builder.Services.AddSingleton(ghOptions);
-    builder.Services.AddHttpClient<ILlmClient, GitHubModelsClient>();
-}
-else
-{
+// if (provider.Equals("GitHub", StringComparison.OrdinalIgnoreCase))
+// {
+//     var ghOptions = builder.Configuration.GetSection("GitHubModels").Get<GitHubModelsOptions>() ?? new();
+//     builder.Services.AddSingleton(ghOptions);
+//     builder.Services.AddHttpClient<ILlmClient, GitHubModelsClient>();
+// }
+// else
+// {
     var ollamaOptions = builder.Configuration.GetSection("Ollama").Get<OllamaOptions>() ?? new();
     builder.Services.AddSingleton(ollamaOptions);
 
@@ -61,7 +61,7 @@ else
             // 3. Per-attempt timeout: one attempt may take at most 2 minutes.
             pipeline.AddTimeout(TimeSpan.FromMinutes(2));
         });
-}
+// }
 
 var app = builder.Build();
 
