@@ -1,4 +1,5 @@
 # DocQa – Document Q&A with RAG (.NET 10)
+[![CI](https://github.com/asreshmakar25/docqa/actions/workflows/ci.yml/badge.svg)](https://github.com/asreshmakar25/docqa/actions/workflows/ci.yml)
 
 Upload text documents and ask questions about them. The API finds the most relevant
 parts of your documents and asks a local LLM to answer **only from that content**,
@@ -10,6 +11,7 @@ returning the answer together with its sources.
 - **Polly v8** via `Microsoft.Extensions.Http.Resilience` – retries, timeouts
 - **xUnit + Moq** – unit tests
 - Angular 22 front end – *in progress*
+- **GitHub Actions** – CI builds and runs the tests on every push and pull request
 
 ## Architecture
 ```
