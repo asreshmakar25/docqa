@@ -1,0 +1,35 @@
+# CI = Continuous Integration: build and test every change automatically.
+name: CI
+
+# When to run: on every push to main, and on every pull request into main.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    # A fresh Linux machine from GitHub, deleted after the run.
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Download the repo's code onto the machine.
+      - uses: actions/checkout@v4
+
+      # 2. Install the .NET 10 SDK.
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # 3. Download NuGet packages (Scalar, Polly, Moq...).
+      - name: Restore
+        run: dotnet restore
+
+      # 4. Compile everything in Release mode.
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+      # 5. Run the unit tests. If any test fails, the run fails (red X).
+      - name: Test
+        run: dotnet test --no-build --configuration Release --verbosity normal
